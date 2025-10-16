@@ -1,5 +1,6 @@
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useProductJson } from "./hooks/useProductJson";
 
 import Header from "./components/Header";
 import ClientForm from "./components/ClientForm";
@@ -19,6 +20,14 @@ const App = () => {
     },
   ]);
 
+  const { data, loading, error } = useProductJson();
+
+  useEffect(() => {
+    if (data) {
+      setProducts(data);
+    }
+  }, [data]);
+
   const handleShowBill = () => setShowBill(true);
   const handleHideBill = () => setShowBill(false);
 
@@ -31,6 +40,8 @@ const App = () => {
       {showBill && (
         <Bill onClose={handleHideBill} client={client} products={products} />
       )}
+      {loading && <div>Cargando productos...</div>}
+      {error && <div>Error al cargar productos: {error.message}</div>}
     </>
   );
 };
